@@ -20,19 +20,24 @@ def generate_segments(tiles):
     segments = set()
     for t1, t2 in zip(tiles, tiles[1:]):
         if (t1 - t2).real == 0:
-            segments.add((t1 - 1j * sign((t1 - t2).imag), t2 + 1j * sign((t1 - t2).imag)))
+            segments.add(
+                (t1 - 1j * sign((t1 - t2).imag), t2 + 1j * sign((t1 - t2).imag))
+            )
         else:
             segments.add((t1 - 1 * sign((t1 - t2).real), t2 + 1 * sign((t1 - t2).real)))
     return segments
 
 
 tiles = [eval(l.strip().replace(",", "+") + "j") for l in open("input").readlines()]
-rectangles, segments = set(((t1, t2), area(t1, t2)) for t1 in tiles for t2 in tiles), generate_segments(tiles)
+rectangles, segments = (
+    set(((t1, t2), area(t1, t2)) for t1 in tiles for t2 in tiles),
+    generate_segments(tiles),
+)
 part1 = max(rectangles, key=lambda e: e[-1])[-1]
 
-for rectangle, area in sorted(rectangles, key=lambda e: e[-1], reverse=True):
+for rectangle, rect_area in sorted(rectangles, key=lambda e: e[-1], reverse=True):
     if not any(intersects(*rectangle, *seg) for seg in segments):
-        part2 = area
+        part2 = rect_area
         break
 
 print(part1, part2)
